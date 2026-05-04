@@ -6,7 +6,7 @@ import './Sidebar.css'
 const MIN_WIDTH = 160
 const MAX_WIDTH = 600
 
-export default function Sidebar({ docRoots, onDocRootsChange, onFileSelect, selectedFile }) {
+export default function Sidebar({ docRoots, onDocRootsChange, onFileSelect, selectedFile, onToggle }) {
   const [width, setWidth] = useState(() => {
     const saved = localStorage.getItem('mkd-sidebar-width')
     return saved ? Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, parseInt(saved, 10))) : 260
@@ -92,12 +92,20 @@ export default function Sidebar({ docRoots, onDocRootsChange, onFileSelect, sele
     <aside className="sidebar" style={{ width, minWidth: width, maxWidth: width }}>
       <div className="sidebar-header">
         <span className="sidebar-title">MKD Desk</span>
-        <button className="icon-btn" onClick={handlePickFolder} title="Add documentation folder">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <line x1="12" y1="5" x2="12" y2="19"/>
-            <line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-        </button>
+        <div className="sidebar-header-actions">
+          <button className="icon-btn" onClick={handlePickFolder} title="Add documentation folder">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+          <button className="icon-btn" onClick={onToggle} title="Hide sidebar (Ctrl+B)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <line x1="9" y1="3" x2="9" y2="21"/>
+            </svg>
+          </button>
+        </div>
       </div>
 
       {pendingAdd && (

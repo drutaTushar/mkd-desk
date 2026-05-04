@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Sidebar from './components/Sidebar'
 import MarkdownViewer from './components/MarkdownViewer'
 import { GetDocRoots, ReadFile } from '../wailsjs/go/main/App'
@@ -21,10 +21,24 @@ export default function App() {
   const [selectedFile, setSelectedFile] = useState(null)
   const [fileContent, setFileContent] = useState(null)
   const [baseDir, setBaseDir] = useState('')
+  const [sidebarVisible, setSidebarVisible] = useState(true)
 
   useEffect(() => {
     GetDocRoots().then(roots => setDocRoots(roots || []))
   }, [])
+
+  const toggleSidebar = useCallback(() => setSidebarVisible(v => !v), [])
+
+  useEffect(() => {
+    function onKey(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
+        e.preventDefault()
+        toggleSidebar()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [toggleSidebar])
 
   async function handleFileSelect(filePath) {
     try {
@@ -42,13 +56,24 @@ export default function App() {
 
   return (
     <div className="app">
-      <Sidebar
-        docRoots={docRoots}
-        onDocRootsChange={setDocRoots}
-        onFileSelect={handleFileSelect}
-        selectedFile={selectedFile}
-      />
+      {sidebarVisible && (
+        <Sidebar
+          docRoots={docRoots}
+          onDocRootsChange={setDocRoots}
+          onFileSelect={handleFileSelect}
+          selectedFile={selectedFile}
+          onToggle={toggleSidebar}
+        />
+      )}
       <main className="app-content">
+        {!sidebarVisible && (
+          <button className="sidebar-reveal-btn" onClick={toggleSidebar} title="Show sidebar (Ctrl+B)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <line x1="9" y1="3" x2="9" y2="21"/>
+            </svg>
+          </button>
+        )}
         {fileContent !== null ? (
           <MarkdownViewer
             content={fileContent}

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useMemo } from 'react'
 import { Marked } from 'marked'
 import hljs from 'highlight.js'
+import mermaid from 'mermaid'
 import 'highlight.js/styles/github.css'
 import './MarkdownViewer.css'
 
-// Parse with default marked — no custom renderer to avoid API compat issues
 const markedInstance = new Marked()
+mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose' })
 
 function resolveLocalPath(baseDir, src) {
   if (!src || src.startsWith('http://') || src.startsWith('https://') || src.startsWith('data:') || src.startsWith('/_local_')) {
@@ -97,25 +98,22 @@ export default function MarkdownViewer({ content, baseDir, breadcrumb, onFileSel
       }
     })
 
-    // 6. Mermaid (CDN script in index.html)
-    if (window.mermaid) {
-      el.querySelectorAll('pre code.language-mermaid').forEach(async (codeEl, i) => {
-        const source = codeEl.textContent || ''
-        const wrapper = codeEl.closest('pre')
-        if (!wrapper) return
-        try {
-          window.mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose' })
-          const id = `mermaid-${Date.now()}-${i}`
-          const { svg } = await window.mermaid.render(id, source)
-          const div = document.createElement('div')
-          div.className = 'mermaid-block'
-          div.innerHTML = svg
-          wrapper.parentNode?.replaceChild(div, wrapper.closest('.code-wrapper') || wrapper)
-        } catch (_) {
-          // leave as code block on error
-        }
-      })
-    }
+    // 6. Mermaid
+    el.querySelectorAll('pre code.language-mermaid').forEach(async (codeEl, i) => {
+      const source = codeEl.textContent || ''
+      const container = codeEl.closest('.code-wrapper') || codeEl.closest('pre')
+      if (!container) return
+      try {
+        const id = `mermaid-${Date.now()}-${i}`
+        const { svg } = await mermaid.render(id, source)
+        const div = document.createElement('div')
+        div.className = 'mermaid-block'
+        div.innerHTML = svg
+        container.parentNode?.replaceChild(div, container)
+      } catch (_) {
+        // leave as code block on error
+      }
+    })
   }, [html, baseDir])
 
   function handleClick(e) {

@@ -46,7 +46,7 @@ function NodeList({ nodes, onFileSelect, selectedFile, depth }) {
 
 function NodeItem({ node, onFileSelect, selectedFile, depth }) {
   const [expanded, setExpanded] = useState(false)
-  const indent = depth * 12 + 10
+  const indent = depth * 16 + 22
 
   if (node.isDirectory) {
     return (
@@ -68,12 +68,14 @@ function NodeItem({ node, onFileSelect, selectedFile, depth }) {
           <span className="node-name">{node.name}</span>
         </div>
         {expanded && node.children && node.children.length > 0 && (
-          <NodeList
-            nodes={node.children}
-            onFileSelect={onFileSelect}
-            selectedFile={selectedFile}
-            depth={depth + 1}
-          />
+          <div className="tree-children" style={{ '--guide-x': (indent + 6 + 5) + 'px' }}>
+            <NodeList
+              nodes={node.children}
+              onFileSelect={onFileSelect}
+              selectedFile={selectedFile}
+              depth={depth + 1}
+            />
+          </div>
         )}
       </li>
     )

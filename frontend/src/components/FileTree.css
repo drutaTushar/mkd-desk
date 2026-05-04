@@ -78,3 +78,18 @@
   flex: 1;
   min-width: 0;
 }
+
+.tree-children {
+  position: relative;
+}
+
+.tree-children::before {
+  content: '';
+  position: absolute;
+  left: var(--guide-x, 22px);
+  top: 0;
+  bottom: 4px;
+  width: 1px;
+  background: #d0d7de;
+  pointer-events: none;
+}
